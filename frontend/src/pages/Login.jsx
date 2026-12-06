@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Mail,
@@ -10,9 +10,11 @@ import {
   ArrowRight,
   ShieldCheck
 } from "lucide-react";
+import { loginUser } from "../services/userService";
+import { errorMessage } from "../services/workspaceService";
 import "../styles/Login.css";
 
-function Login() {
+function Login({ onLogin }) {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -22,7 +24,8 @@ function Login() {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [showPassword, setShowPassword] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState("");
 
   // Validate individual form fields
   const validateField = (name, value) => {
@@ -77,7 +80,7 @@ function Login() {
       }));
     }
 
-    setSubmitted(false);
+    setApiError("");
   };
 
   // Handle field blur
@@ -96,8 +99,9 @@ function Login() {
   };
 
   // Handle login submission
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (loading) return;
 
     const newErrors = {};
 
@@ -119,8 +123,16 @@ function Login() {
       return;
     }
 
-    // Backend authentication will be connected in Milestone 7.
-    setSubmitted(true);
+    setLoading(true);
+    setApiError("");
+    try {
+      const user = await loginUser({ ...formData, email: formData.email.trim() });
+      onLogin(user);
+    } catch (error) {
+      setApiError(errorMessage(error));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -308,18 +320,13 @@ function Login() {
             <button
               type="submit"
               className="login-button"
-              disabled={!isFormValid}
+              disabled={!isFormValid || loading}
             >
-              <span>Sign In</span>
+              <span>{loading ? "Signing in…" : "Sign In"}</span>
               <ArrowRight size={19} />
             </button>
 
-            {submitted && (
-              <p className="success-message">
-                Form validated successfully. Backend login
-                integration will be added in Milestone 7.
-              </p>
-            )}
+            {apiError && <p className="error-message" role="alert">{apiError}</p>}
 
           </form>
 

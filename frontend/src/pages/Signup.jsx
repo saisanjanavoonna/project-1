@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   UserRound,
@@ -144,6 +144,7 @@ function Signup() {
   const handleSubmit = async (event) => {
 
     event.preventDefault();
+    if (loading) return;
 
     const newErrors = {};
 
@@ -184,15 +185,11 @@ function Signup() {
       };
 
       // Call User Service through API Gateway
-      const response = await registerUser(userData);
-
-      console.log("User registered successfully:", response);
+      await registerUser(userData);
 
       setSubmitted(true);
 
     } catch (error) {
-
-      console.error("Signup error:", error);
 
       const responseData = error.response?.data;
 
@@ -430,7 +427,7 @@ function Signup() {
                 </span>
               )}
 
-              {!errors.profileImage && formData.profileImage && (
+              {!validateField("profileImage", formData.profileImage) && (
                 <div className="signup-image-preview">
 
                   <img

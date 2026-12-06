@@ -106,3 +106,13 @@ application-secrets.properties
 *.pid
 *.log.*
 hs_err_pid*
+# Local verification artifacts
+/.maven-cache/
+/.its-test-*/
+
+# Keep local verification material out of the published source
+**/src/test/
+/IssueTrack.postman_collection.json
+/.its-test-*
+node_modules/
+dist/
