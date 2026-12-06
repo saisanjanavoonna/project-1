@@ -9,4 +9,5 @@ public interface IssueRepository extends JpaRepository<Issue, Integer> {
     List<Issue> findByProject(Integer project);
 
     List<Issue> findByAssignee(Integer assignee);
+    
 }

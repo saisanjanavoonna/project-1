@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 @FeignClient(name = "user-service") // the name registered in Eureka
 public interface UserApi {
 
-    @GetMapping("/api/users/{userId}")
+	@GetMapping("/api/v1/users/{userId}")
     UserInfo getUser(@PathVariable("userId") Integer userId);
 }
   
